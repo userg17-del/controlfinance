@@ -1,0 +1,210 @@
+// ===============================================================
+// Assumed Data Model
+// ===============================================================
+//
+// Collection: /users/{userId}
+// Fields:
+//   - name: string (required, 1-100 chars)
+//   - email: string (required, valid email format)
+//   - role: string (required, enum: ['user', 'admin'])
+//   - avatar: string (optional, base64)
+//   - created_at: timestamp (required)
+//
+// Collection: /users/{userId}/preferences/settings
+// Fields:
+//   - theme: string (required, enum: ['dark', 'light'])
+//   - primary_color: string (required, hex format)
+//
+// Collection: /accounts/{accountId}
+// Fields:
+//   - user_id: string (required, matches owner)
+//   - name: string (required, 1-50 chars)
+//   - balance: number (required)
+//   - type: string (required, enum: ['checking', 'savings', 'investment', 'credit', 'cash'])
+//   - created_at: timestamp (required)
+//
+// Collection: /transactions/{transactionId}
+// Fields:
+//   - user_id: string (required, matches owner)
+//   - account_id: string (required)
+//   - type: string (required, enum: ['income', 'expense', 'transfer'])
+//   - amount: number (required, positive)
+//   - date: timestamp (required)
+//
+// ===============================================================
+
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    function isAdmin() {
+      return isAuthenticated() &&
+        (request.auth.token.email == "alexandreb.oliveiravet@gmail.com" ||
+         (exists(/databases/$(database)/documents/users/$(request.auth.uid)) &&
+          get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin'));
+    }
+
+    function isValidEmail(email) {
+      return email is string && email.matches("^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$");
+    }
+
+    function isValidHexColor(color) {
+      return color is string && color.matches("^#[0-9a-fA-F]{6}$");
+    }
+
+    // ===============================================================
+    // Domain Validators
+    // ===============================================================
+
+    function isValidUser(data) {
+      return data.keys().hasAll(['name', 'email', 'role', 'created_at']) &&
+             data.name is string && data.name.size() > 0 && data.name.size() <= 100 &&
+             isValidEmail(data.email) &&
+             data.role in ['user', 'admin'] &&
+             data.created_at is timestamp;
+    }
+
+    function isValidPreference(data) {
+      return data.keys().hasAll(['theme', 'primary_color']) &&
+             data.theme in ['dark', 'light'] &&
+             isValidHexColor(data.primary_color);
+    }
+
+    function isValidAccount(data) {
+      return data.keys().hasAll(['user_id', 'name', 'balance', 'type', 'created_at']) &&
+             data.user_id == request.auth.uid &&
+             data.name is string && data.name.size() > 0 && data.name.size() <= 50 &&
+             data.balance is number &&
+             data.type in ['checking', 'savings', 'investment', 'credit', 'cash'] &&
+             data.created_at is timestamp;
+    }
+
+    function isValidTransaction(data) {
+      return data.keys().hasAll(['user_id', 'account_id', 'type', 'amount', 'date']) &&
+             data.user_id == request.auth.uid &&
+             data.type in ['income', 'expense', 'transfer'] &&
+             data.amount is number && data.amount >= 0 &&
+             data.date is timestamp;
+    }
+
+    // ===============================================================
+    // Collection Group Rules for Admin
+    // ===============================================================
+    match /{path=**}/transactions/{document} {
+      allow read: if isAdmin();
+    }
+    match /{path=**}/accounts/{document} {
+      allow read: if isAdmin();
+    }
+
+    // ===============================================================
+    // Rules
+    // ===============================================================
+
+    match /users/{userId} {
+      allow read: if isOwner(userId) || isAdmin();
+      allow create: if isAuthenticated() && isValidUser(request.resource.data) && 
+                    (request.resource.data.role == 'user' || isAdmin());
+      allow update: if (isOwner(userId) && isValidUser(request.resource.data) && 
+                       request.resource.data.role == resource.data.role) || isAdmin();
+      
+      match /preferences/{document=**} {
+        allow read, write: if isOwner(userId) || isAdmin();
+      }
+
+      match /accounts/{document=**} {
+        allow read, write: if isOwner(userId) || isAdmin();
+      }
+
+      match /transactions/{document=**} {
+        allow read, write: if isOwner(userId) || isAdmin();
+      }
+
+      match /categories/{document=**} {
+        allow read, write: if isOwner(userId) || isAdmin();
+      }
+
+      match /goals/{document=**} {
+        allow read, write: if isOwner(userId) || isAdmin();
+      }
+
+      match /budgets/{document=**} {
+        allow read, write: if isOwner(userId) || isAdmin();
+      }
+
+      match /notifications/{document=**} {
+        allow read, write: if isOwner(userId) || isAdmin();
+      }
+      
+      match /bills/{document=**} {
+        allow read, write: if isOwner(userId) || isAdmin();
+      }
+
+      match /bills_to_pay/{document=**} {
+        allow read, write: if isOwner(userId) || isAdmin();
+      }
+
+      match /receivables/{document=**} {
+        allow read, write: if isOwner(userId) || isAdmin();
+      }
+
+      match /credit_cards/{document=**} {
+        allow read, write: if isOwner(userId) || isAdmin();
+      }
+
+      match /credit_card_purchases/{document=**} {
+        allow read, write: if isOwner(userId) || isAdmin();
+      }
+
+      match /boxes/{document=**} {
+        allow read, write: if isOwner(userId) || isAdmin();
+      }
+    }
+
+    match /test/connection {
+      allow read: if true;
+    }
+
+    // Keep root collections for backward compatibility or if some parts still use them
+    match /accounts/{accountId} {
+      allow read: if isAuthenticated() && (resource.data.user_id == request.auth.uid || isAdmin());
+      allow create: if isAuthenticated() && isValidAccount(request.resource.data);
+      allow update: if isAuthenticated() && (resource.data.user_id == request.auth.uid || isAdmin()) && isValidAccount(request.resource.data);
+      allow delete: if isAuthenticated() && (resource.data.user_id == request.auth.uid || isAdmin());
+    }
+
+    match /transactions/{transactionId} {
+      allow read: if isAuthenticated() && (resource.data.user_id == request.auth.uid || isAdmin());
+      allow create: if isAuthenticated() && isValidTransaction(request.resource.data);
+      allow update: if isAuthenticated() && (resource.data.user_id == request.auth.uid || isAdmin()) && isValidTransaction(request.resource.data);
+      allow delete: if isAuthenticated() && (resource.data.user_id == request.auth.uid || isAdmin());
+    }
+
+    match /categories/{categoryId} {
+      allow read: if isAuthenticated() && (resource.data.user_id == request.auth.uid || isAdmin());
+      allow write: if isAuthenticated() && (request.resource.data.user_id == request.auth.uid || isAdmin());
+    }
+
+    match /goals/{goalId} {
+      allow read: if isAuthenticated() && (resource.data.user_id == request.auth.uid || isAdmin());
+      allow write: if isAuthenticated() && (request.resource.data.user_id == request.auth.uid || isAdmin());
+    }
+
+    match /notifications/{notificationId} {
+      allow read: if isAuthenticated() && (resource.data.user_id == request.auth.uid || isAdmin());
+      allow write: if isAuthenticated() && (request.resource.data.user_id == request.auth.uid || isAdmin());
+    }
+  }
+}

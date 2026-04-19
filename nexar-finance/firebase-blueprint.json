@@ -1,0 +1,124 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "User profile information",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "description": "Full name of the user" },
+        "email": { "type": "string", "format": "email", "description": "Email address" },
+        "role": { "type": "string", "enum": ["user", "admin"], "description": "User role" },
+        "avatar": { "type": "string", "description": "Base64 encoded avatar image" },
+        "created_at": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "email"]
+    },
+    "Account": {
+      "title": "Account",
+      "description": "Bank account or wallet",
+      "type": "object",
+      "properties": {
+        "user_id": { "type": "string" },
+        "name": { "type": "string" },
+        "institution": { "type": "string" },
+        "balance": { "type": "number" },
+        "type": { "type": "string", "enum": ["checking", "savings", "investment", "credit", "cash"] },
+        "cdi_rate": { "type": "number" },
+        "is_vr": { "type": "boolean" },
+        "color": { "type": "string" },
+        "icon": { "type": "string" },
+        "credit_limit": { "type": "number" },
+        "closing_day": { "type": "integer" },
+        "due_day": { "type": "integer" },
+        "card_style": { "type": "string" },
+        "card_color": { "type": "string" },
+        "created_at": { "type": "string", "format": "date-time" }
+      },
+      "required": ["user_id", "name", "type"]
+    },
+    "Transaction": {
+      "title": "Transaction",
+      "description": "Financial transaction",
+      "type": "object",
+      "properties": {
+        "user_id": { "type": "string" },
+        "account_id": { "type": "string" },
+        "box_id": { "type": "string" },
+        "category_id": { "type": "string" },
+        "type": { "type": "string", "enum": ["income", "expense", "transfer"] },
+        "amount": { "type": "number" },
+        "description": { "type": "string" },
+        "date": { "type": "string", "format": "date-time" },
+        "payment_method": { "type": "string" },
+        "created_at": { "type": "string", "format": "date-time" }
+      },
+      "required": ["user_id", "account_id", "type", "amount", "date"]
+    },
+    "Category": {
+      "title": "Category",
+      "description": "Transaction category",
+      "type": "object",
+      "properties": {
+        "user_id": { "type": "string" },
+        "name": { "type": "string" },
+        "type": { "type": "string", "enum": ["income", "expense"] },
+        "created_at": { "type": "string", "format": "date-time" }
+      },
+      "required": ["user_id", "name", "type"]
+    },
+    "Goal": {
+      "title": "Goal",
+      "description": "Financial goal",
+      "type": "object",
+      "properties": {
+        "user_id": { "type": "string" },
+        "name": { "type": "string" },
+        "target_amount": { "type": "number" },
+        "current_amount": { "type": "number" },
+        "deadline": { "type": "string", "format": "date-time" },
+        "created_at": { "type": "string", "format": "date-time" }
+      },
+      "required": ["user_id", "name", "target_amount"]
+    },
+    "UserPreference": {
+      "title": "UserPreference",
+      "description": "User UI preferences",
+      "type": "object",
+      "properties": {
+        "theme": { "type": "string", "enum": ["dark", "light"] },
+        "primary_color": { "type": "string" }
+      },
+      "required": ["theme", "primary_color"]
+    },
+    "Notification": {
+      "title": "Notification",
+      "description": "User notification",
+      "type": "object",
+      "properties": {
+        "user_id": { "type": "string" },
+        "title": { "type": "string" },
+        "message": { "type": "string" },
+        "type": { "type": "string", "enum": ["info", "warning", "success", "error"] },
+        "read": { "type": "boolean" },
+        "created_at": { "type": "string", "format": "date-time" }
+      },
+      "required": ["user_id", "title", "message"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": { "schema": "User", "description": "User profiles" },
+    "/users/{userId}/preferences/settings": { "schema": "UserPreference", "description": "User UI settings" },
+    "/users/{userId}/accounts/{accountId}": { "schema": "Account", "description": "User financial accounts" },
+    "/users/{userId}/transactions/{transactionId}": { "schema": "Transaction", "description": "User financial transactions" },
+    "/users/{userId}/categories/{categoryId}": { "schema": "Category", "description": "User categories" },
+    "/users/{userId}/goals/{goalId}": { "schema": "Goal", "description": "User financial goals" },
+    "/users/{userId}/notifications/{notificationId}": { "schema": "Notification", "description": "User notifications" },
+    "/users/{userId}/budgets/{budgetId}": { "schema": "object", "description": "User budgets" },
+    "/users/{userId}/bills/{billId}": { "schema": "object", "description": "User bills to pay" },
+    "/users/{userId}/bills_to_pay/{billId}": { "schema": "object", "description": "User bills to pay" },
+    "/users/{userId}/receivables/{receivableId}": { "schema": "object", "description": "User receivables" },
+    "/users/{userId}/credit_cards/{cardId}": { "schema": "object", "description": "User credit cards" },
+    "/users/{userId}/credit_card_purchases/{purchaseId}": { "schema": "object", "description": "User credit card purchases" },
+    "/users/{userId}/boxes/{boxId}": { "schema": "object", "description": "User boxes" }
+  }
+}

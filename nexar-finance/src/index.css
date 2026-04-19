@@ -1,0 +1,52 @@
+@import "tailwindcss";
+
+@theme {
+  --color-emerald-400: color-mix(in srgb, var(--primary-color) 80%, white);
+  --color-emerald-500: var(--primary-color);
+  --color-emerald-600: color-mix(in srgb, var(--primary-color) 80%, black);
+  --color-emerald-700: color-mix(in srgb, var(--primary-color) 60%, black);
+}
+
+:root {
+  --primary-color: #10b981;
+  --bg-color: #0a0a0a;
+  --surface-color: #111111;
+  --surface-hover: #1f1f1f;
+  --text-color: #ffffff;
+  --text-muted: #a1a1aa;
+  --border-color: #27272a;
+}
+
+html.light {
+  --bg-color: #f4f4f5;
+  --surface-color: #ffffff;
+  --surface-hover: #f4f4f5;
+  --surface-active: #e4e4e7;
+  --text-color: #18181b;
+  --text-muted: #71717a;
+  --border-color: #e4e4e7;
+  background-color: var(--bg-color);
+  color: var(--text-color);
+}
+
+/* Light mode overrides for hardcoded dark classes */
+html.light .bg-\\[\\#0a0a0a\\] { background-color: var(--bg-color) !important; }
+html.light .bg-\\[\\#111111\\] { background-color: var(--surface-color) !important; }
+html.light .bg-zinc-950 { background-color: var(--bg-color) !important; }
+html.light .bg-zinc-900 { background-color: var(--surface-hover) !important; }
+html.light .bg-zinc-900\\/50 { background-color: color-mix(in srgb, var(--surface-hover) 50%, transparent) !important; }
+html.light .bg-zinc-800 { background-color: var(--surface-active) !important; }
+html.light .bg-zinc-800\\/30 { background-color: color-mix(in srgb, var(--surface-active) 30%, transparent) !important; }
+html.light .bg-zinc-800\\/50 { background-color: color-mix(in srgb, var(--surface-active) 50%, transparent) !important; }
+html.light .bg-zinc-700 { background-color: color-mix(in srgb, var(--surface-active) 80%, black) !important; }
+html.light .text-white { color: var(--text-color) !important; }
+html.light .text-zinc-100 { color: var(--text-color) !important; }
+html.light .text-zinc-200 { color: var(--text-color) !important; }
+html.light .text-zinc-300 { color: var(--text-muted) !important; }
+html.light .text-zinc-400 { color: var(--text-muted) !important; }
+html.light .text-zinc-500 { color: var(--text-muted) !important; }
+html.light .text-zinc-600 { color: color-mix(in srgb, var(--text-muted) 80%, black) !important; }
+html.light .border-zinc-800 { border-color: var(--border-color) !important; }
+html.light .border-zinc-700 { border-color: color-mix(in srgb, var(--border-color) 80%, black) !important; }
+html.light .border-zinc-800\\/50 { border-color: color-mix(in srgb, var(--border-color) 50%, transparent) !important; }
+html.light .border-zinc-800\\/80 { border-color: color-mix(in srgb, var(--border-color) 80%, transparent) !important; }

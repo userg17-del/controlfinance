@@ -1,0 +1,21 @@
+{
+  "name": "Nexar Finance",
+  "short_name": "Nexar",
+  "description": "Gestão financeira inteligente.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0a0a0a",
+  "theme_color": "#10b981",
+  "icons": [
+    {
+      "src": "https://picsum.photos/seed/fintech/192/192",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "https://picsum.photos/seed/fintech/512/512",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
